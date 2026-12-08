@@ -20,6 +20,7 @@ def threshold(rule, h, K, p=0.3):
         if rule(p, mid, h, K) > p: lo = mid
         else: hi = mid
     return (lo+hi)/2
-for h in (0.05, 0.1, 0.2, 0.5):
-    for K in (2, 4, 8, 16, 32):
-        print(f"h={h:<4} K={K:<2} HELP grows if q below: per_problem={threshold(per_problem,h,K):.3f}  pooled={threshold(pooled,h,K):.3f}")
+if __name__ == "__main__":
+    for h in (0.05, 0.1, 0.2, 0.5):
+        for K in (2, 4, 8, 16, 32):
+            print(f"h={h:<4} K={K:<2} HELP grows if q below: per_problem={threshold(per_problem,h,K):.3f}  pooled={threshold(pooled,h,K):.3f}")

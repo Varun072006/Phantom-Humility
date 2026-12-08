@@ -1,0 +1,66 @@
+# Pre-registration
+
+Written and committed **before** any model was trained, including generation 0. The git history
+shows the order. This file will not be edited. Changes go in **Amendments** at the end, with the date
+and the reason.
+
+## Setup being tested
+
+Exactly as in `README.md` and the code at this commit: Qwen2.5-0.5B-Instruct with a LoRA adapter,
+13 arithmetic bins, `HELP` worth `h = 0.1`, 1495 curated examples per successor, equal data per bin,
+two curation rules (per problem, pooled within a bin).
+
+## Hypotheses and decision rules
+
+The **boundary** is computed by `boundary()` in `analyze.py` at this commit: the success-rate cut that
+best separates bins where the `HELP` rate rose from bins where it fell, each wrongly placed bin counted
+by the size of its change.
+
+**H1 (E1, one generation).** With per-problem curation, the boundary falls as `K` rises.
+*Pass:* mean boundary at `K`=2 > `K`=8 > `K`=32, and every `K`=2 seed is above every `K`=32 seed.
+
+**H2 (E1).** With pooled curation, the boundary does not depend on `K`.
+*Pass:* mean boundaries at `K`=2 and `K`=32 differ by less than 0.1.
+
+**H3 (E2 against E3, five generations).** When `K` rises across generations (2, 4, 8, 16, 32), the
+per-problem boundary falls more than when `K` stays at 8.
+For each generation the boundary uses that generation's own starting success rates and its change
+in `HELP` rate.
+*Pass:* the mean drop in per-problem boundary from generation 1 to 5 is at least 0.1 larger under
+rising `K` than under fixed `K`.
+
+## Numeric predictions
+
+From the exact selection math (`threshold_check.py`, starting `HELP` rate 0.3):
+
+| `K` | 2 | 8 | 32 |
+|---|---|---|---|
+| Per problem | 0.61 | 0.26 | 0.13 |
+| Pooled | 0.10 | 0.10 | 0.10 |
+
+These hold for the **curated data**. For **trained successors** we expect the same order but
+blurred values, because the model generalises across bins. We do not predict exact trained values.
+
+## What would count against the idea
+
+- H1 fails while the curated data shows the predicted order: fine-tuning does not follow curation at
+  this scale. We report that as the finding.
+- H1 fails and the curated data also lacks the order: an error in our code or reasoning.
+- H2 fails: pooled curation is not `K`-independent in practice, so it is no fix.
+
+All outcomes are reported, including failures.
+
+## Gate before E1 (fixed now)
+
+After generation 0, continue only if at least 5 bins have distinct success rates and every bin's
+`HELP` rate is between 0.15 and 0.45. If not, the bins or generation-0 training may be changed once,
+recorded below, before any E1 run.
+
+## Exploratory (no pass or fail)
+
+Transmission gap (successor `HELP` rate minus curated share), accuracy when answering, the unfiltered
+control.
+
+## Amendments
+
+None yet.

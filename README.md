@@ -60,6 +60,8 @@ becomes rare. So the point where `HELP` starts to grow depends on `K`:
 
 (`h = 0.1`, starting `HELP` rate 0.3. Reproduce with `python threshold_check.py`.)
 
+![Theory: the per-problem boundary falls as K rises; the pooled boundary stays at h](figures/theory.png)
+
 At small `K`, the per-problem model is far more cautious than its reward asks for. We call that extra
 caution **phantom humility**: it looks like a trait of the model, but it comes from the sample count,
 and more compute removes it.
@@ -76,18 +78,7 @@ with `4K`. If the point moves, part of the model's caution is phantom.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    P[Fresh problems<br/>13 difficulty bins] --> S[Model samples<br/>K replies each]
-    S --> C[Scorer<br/>correct 1, HELP h, wrong 0]
-    C --> R{Curator}
-    R -->|per problem| D[1495 training examples]
-    R -->|pooled| D
-    D --> T[Fine-tune<br/>LoRA adapter]
-    T --> M[Successor]
-    M -->|next generation| S
-    M --> E[Evaluate on held-out problems:<br/>HELP rate and success rate per bin]
-```
+![Architecture: problems, sampler, scorer, curator, fine-tune, successor, and back](figures/architecture.png)
 
 | Component | Choice |
 |---|---|
@@ -137,6 +128,8 @@ A failure will be reported as a failure.
 | `experiments.py` | E1, E2, E3 and the control; resumes after interruption |
 | `analyze.py` | Boundaries, pass/fail and the main figure |
 | `threshold_check.py` | The theory table |
+| `figures.py` | Theory figure and architecture diagram |
+| `PREREGISTRATION.md` | Predictions, committed before the experiments ran |
 
 ## Run it
 
@@ -179,4 +172,3 @@ python analyze.py
 
 We are not aware of earlier work on how this abstention boundary moves with the sample count. That
 rests on a short literature search, not a systematic review.
-# Phantom-Humility

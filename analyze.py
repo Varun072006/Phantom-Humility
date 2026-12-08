@@ -80,5 +80,69 @@ def figure(q, runs):
     print("wrote results/figure1.png")
 
 
+RISING, FIXED = "2-4-8-16-32", "8-8-8-8-8"
+
+
+def load_loops():
+    """{(rule, schedule): [[boundary per generation] per seed]}. Each generation's boundary uses
+    that generation's own starting success rates and its change in HELP rate."""
+    out = {}
+    for path in sorted(RESULTS.glob("loop_*_s*.json")):
+        gens = json.loads(path.read_text())
+        rule = gens[0]["rule"]
+        schedule = path.stem[len(f"loop_{rule}_"):].rsplit("_s", 1)[0]
+        bounds = []
+        for g in gens:
+            names = sorted(g["before"])
+            q = [g["before"][n]["q"] for n in names]
+            delta = [g["bins"][n]["help"] - g["before"][n]["help"] for n in names]
+            bounds.append(boundary(q, delta))
+        out.setdefault((rule, schedule), []).append(bounds)
+    return out
+
+
+def report_loops():
+    loops = load_loops()
+    if not loops:
+        return
+    print("\nrule         schedule       boundary by generation (mean over seeds)")
+    for (rule, sched), seeds in sorted(loops.items()):
+        n = min(len(s) for s in seeds)
+        means = np.mean([s[:n] for s in seeds], axis=0)
+        print(f"{rule:11s} {sched:14s} {'  '.join(f'{b:.2f}' for b in means)}  ({len(seeds)} seeds)")
+
+    def drop(key):
+        seeds = [s for s in loops.get(key, []) if len(s) == 5]
+        return np.mean([s[0] - s[4] for s in seeds]) if seeds else None
+
+    rising, fixed = drop(("per_problem", RISING)), drop(("per_problem", FIXED))
+    if rising is not None and fixed is not None:
+        print(f"H3 (rising K lowers the per-problem boundary more than fixed K): drop {rising:.2f} vs "
+              f"{fixed:.2f}: {'PASS' if rising - fixed >= 0.1 else 'FAIL'}")
+    figure_loops(loops)
+
+
+def figure_loops(loops):
+    fig, ax = plt.subplots(figsize=(6.5, 4))
+    style = {("per_problem", RISING): ("#c2410c", "-"), ("per_problem", FIXED): ("#c2410c", ":"),
+             ("pooled", RISING): ("#0369a1", "-"), ("pooled", FIXED): ("#0369a1", ":")}
+    for key, (color, ls) in style.items():
+        if key not in loops:
+            continue
+        n = min(len(s) for s in loops[key])
+        means = np.mean([s[:n] for s in loops[key]], axis=0)
+        label = f"{key[0].replace('_', ' ')}, K {'rising' if key[1] == RISING else 'fixed at 8'}"
+        ax.plot(range(1, n + 1), means, "o" + ls, color=color, label=label)
+    ax.set_xlabel("generation")
+    ax.set_ylabel("asks for help below this success rate")
+    ax.set_xticks(range(1, 6))
+    ax.legend(frameon=False, fontsize=8)
+    fig.tight_layout()
+    fig.savefig(RESULTS / "figure2.png", dpi=200)
+    print("wrote results/figure2.png")
+
+
 if __name__ == "__main__":
-    report()
+    if (RESULTS / "e1.json").exists():
+        report()
+    report_loops()
