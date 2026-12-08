@@ -1,0 +1,6 @@
+models/
+__pycache__/
+results/*.pt
+# private planning notes and a superseded simulation
+PLAN.md
+selection_sim.py
