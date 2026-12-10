@@ -63,4 +63,17 @@ control.
 
 ## Amendments
 
-None yet.
+**2026-12-10, 11:30 IST, after generation 0 and before any E1 result.** Changes for speed only.
+No hypothesis, decision rule or boundary definition changed.
+
+1. Held-out measurement uses 32 free and 16 forced replies per problem (was 64 and 32).
+2. E1 successors are measured without forced replies: E1 compares their `HELP` rates against
+   generation-0 success rates, so their own success rate is not used.
+3. In E2 and E3 each generation's starting measurement reuses the previous generation's final
+   measurement of the same model.
+4. Generation runs 512 replies per batch, with the process kept on the CPU's performance cores.
+5. E2 and E3 use 3 seeds (the earlier text gave no number).
+
+**Gate result:** passed. Success rates when forced to answer: 0.07, 0.27, 0.56, 0.73, then 0.92 to
+1.00 for the other 9 bins. `HELP` rates 0.31 to 0.38 in every bin. Only 2 bins fall between 0.1 and
+0.5, which limits how finely boundaries in that range can be placed.

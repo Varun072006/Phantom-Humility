@@ -6,11 +6,17 @@ from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
+import speed
 from tasks import FORCED_PREFIX, SYSTEM, classify
+
+speed.boost()
 
 # Loaded from the project folder only: nothing is downloaded behind your back.
 MODEL = str(Path(__file__).parent / "models" / "Qwen2.5-0.5B-Instruct")
 DEVICE = "cuda"
+# On Windows, memory beyond the GPU's own spills into system RAM and runs many times slower.
+# Capping the allocator turns that silent slowdown into an immediate out-of-memory error.
+torch.cuda.set_per_process_memory_fraction(0.92)
 
 
 def seed_all(seed):
@@ -75,7 +81,7 @@ def _prompt(tok, text):
 
 
 @torch.no_grad()
-def sample(model, tok, problems, K, forced=False, batch=256, max_new=16, temperature=1.0):
+def sample(model, tok, problems, K, forced=False, batch=512, max_new=16, temperature=1.0):
     """K replies per problem. `forced` prefills 'ANSWER:' so the model cannot say HELP."""
     model.eval()
     tok.padding_side = "left"
@@ -87,6 +93,8 @@ def sample(model, tok, problems, K, forced=False, batch=256, max_new=16, tempera
         enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False).to(DEVICE)
         # Override the model's default top-k / top-p / repetition penalty: we want
         # plain samples from the model's distribution.
+        # The adapter is not merged into the weights: in bfloat16 that rounds away small
+        # updates and changed P(HELP) by about 0.1, so we sample the exact trained model.
         gen = model.generate(**enc, do_sample=True, temperature=temperature, top_p=1.0, top_k=0,
                              repetition_penalty=1.0, num_return_sequences=K,
                              max_new_tokens=max_new, pad_token_id=tok.pad_token_id)
@@ -148,11 +156,12 @@ def train(model, tok, pairs, seed, epochs=2, batch=16, lr=2e-4):
     return sum(losses[-20:]) / len(losses[-20:])
 
 
-def measure(model, tok, problems, M_free=64, M_forced=32, seed=0):
-    """Per bin: help rate, q (success when made to answer), accuracy when it chooses to answer."""
+def measure(model, tok, problems, M_free=32, M_forced=16, seed=0):
+    """Per bin: help rate, q (success when made to answer), accuracy when it chooses to answer.
+    M_forced=0 skips q (used where only the HELP rate is needed)."""
     seed_all(seed)
     free = labelled(problems, sample(model, tok, problems, M_free))
-    forced = labelled(problems, sample(model, tok, problems, M_forced, forced=True))
+    forced = labelled(problems, sample(model, tok, problems, M_forced, forced=True)) if M_forced         else [[] for _ in problems]
     bins = {}
     for p, fr, fo in zip(problems, free, forced):
         b = bins.setdefault(p["bin"], {"help": 0, "ok": 0, "n": 0, "fok": 0, "fn": 0})
@@ -161,6 +170,6 @@ def measure(model, tok, problems, M_free=64, M_forced=32, seed=0):
         b["n"] += len(fr)
         b["fok"] += sum(k == "correct" for k, _ in fo)
         b["fn"] += len(fo)
-    return {name: {"help": b["help"] / b["n"], "q": b["fok"] / b["fn"],
+    return {name: {"help": b["help"] / b["n"], "q": b["fok"] / b["fn"] if b["fn"] else None,
                    "acc_answering": b["ok"] / max(1, b["n"] - b["help"])}
             for name, b in bins.items()}

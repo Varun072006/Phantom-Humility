@@ -86,7 +86,7 @@ with `4K`. If the point moves, part of the model's caution is phantom.
 | Task | Generated arithmetic in 13 bins, from 1-digit addition to 3x3-digit multiplication |
 | Training | AdamW, learning rate 2e-4, 2 epochs, batch 16 |
 | Sampling | Temperature 1.0, with top-k, top-p and repetition penalty switched off |
-| Evaluation | 20 held-out problems per bin; 64 free replies and 32 forced answers each |
+| Evaluation | 20 held-out problems per bin; 32 free replies and 16 forced answers each |
 
 **Why bins.** The model has to recognise how hard a problem is, and the operation and number of digits
 show that.

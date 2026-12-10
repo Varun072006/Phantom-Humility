@@ -54,11 +54,12 @@ def unfiltered(samples, groups, n, seed):
     return out
 
 
-def fit_and_measure(model, tok, problems, picked, seed):
+def fit_and_measure(model, tok, problems, picked, seed, need_q=True):
     pairs = [(problems[i]["text"], reply) for i, reply in picked]
     t = time.time()
     loss = engine.train(model, tok, pairs, seed=seed)
-    stats = engine.measure(model, tok, eval_problems(), seed=seed)
+    # E1 compares HELP rates against generation-0 success rates, so successors there skip q.
+    stats = engine.measure(model, tok, eval_problems(), seed=seed, M_forced=16 if need_q else 0)
     return {"loss": loss, "seconds": time.time() - t, "bins": stats,
             "train_help_share": sum(r == "HELP" for _, r in pairs) / len(pairs)}
 
@@ -87,7 +88,7 @@ def e1(model, tok, gen0, seeds, Ks):
             else:
                 picked = curate(sub, H, rule, N_TRAIN, seed, groups)
                 curated = shares_by_bin(problems, sub, rule)
-            res = fit_and_measure(model, tok, problems, picked, seed)
+            res = fit_and_measure(model, tok, problems, picked, seed, need_q=False)
             res.update(rule=rule, K=K, seed=seed, h=H, curated_share=curated)
             done[f"{rule}|{K}|{seed}"] = res
             save(path, done)
@@ -109,7 +110,8 @@ def loop(model, tok, gen0, seeds, schedule):
                 K = schedule[g]
                 problems = pool_problems(100 * (seed + 1) + g)
                 groups = [p["bin"] for p in problems]
-                before = engine.measure(model, tok, eval_problems(), seed=seed)
+                # The model is unchanged since the last generation's final measurement.
+                before = gens[-1]["bins"] if gens else engine.measure(model, tok, eval_problems(), seed=seed)
                 pool = draw(model, tok, problems, K, 100 * (seed + 1) + g)
                 picked = curate(pool, H, rule, N_TRAIN, seed + g, groups)
                 res = fit_and_measure(model, tok, problems, picked, seed + g)
