@@ -12,7 +12,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from gen0 import RESULTS
+from pathlib import Path
+
+RESULTS = Path(__file__).parent / "results"  # not imported from gen0: that would start CUDA
 
 COLORS = {2: "#c2410c", 8: "#7c3aed", 32: "#0369a1"}
 

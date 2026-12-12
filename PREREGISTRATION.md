@@ -77,3 +77,15 @@ No hypothesis, decision rule or boundary definition changed.
 **Gate result:** passed. Success rates when forced to answer: 0.07, 0.27, 0.56, 0.73, then 0.92 to
 1.00 for the other 9 bins. `HELP` rates 0.31 to 0.38 in every bin. Only 2 bins fall between 0.1 and
 0.5, which limits how finely boundaries in that range can be placed.
+
+**2026-12-12, about 10:20 IST, while E1 seeds 1 and 2 and all of E2/E3 were still running.**
+Seed 0 of E1 was partly visible when these were decided. No hypothesis, pass/fail rule or boundary
+definition changed.
+
+1. **Added an exploratory metric, not pre-registered and not used for H1 to H3:** mean `HELP` rate over the
+   9 bins whose generation-0 success rate is at least 0.9 ("solvable problems"). It was added after seeing
+   part of seed 0, because the boundary is coarse (only 3 bins have success rates between 0.1 and 0.9).
+   Anything reported from it is labelled exploratory.
+2. `analyze.py` no longer imports `gen0` (that started CUDA); the boundary code is unchanged.
+3. E2 and E3 now run seed by seed (`run_loops.sh`), so both conditions finish for seed 0 first.
+4. Added the report and video builders. They read results files and change no experiment.
