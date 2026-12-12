@@ -1,4 +1,4 @@
-"""Figures for the write-up and video, from results/*.json (no GPU).  python report_figs.py"""
+"""Figures for the write-up and video, from results/*.json (no GPU).  python paper/report_figs.py"""
 from pathlib import Path
 
 import matplotlib
@@ -8,7 +8,7 @@ import numpy as np
 
 import report_data as D
 
-OUT = Path(__file__).parent / "report"
+OUT = Path(__file__).parent / "figures"
 INK, MUTED, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 # K is an ordered quantity, so it takes one hue stepped light to dark (blue ramp 250 / 450 / 650).
 KCOL = {2: "#84b9f3", 8: "#257de0", 32: "#0f4a96"}
@@ -26,7 +26,7 @@ def style(ax):
     ax.tick_params(length=0)
 
 
-def fig_e1(path=OUT / "fig_e1.png", size=(7.1, 2.55)):
+def fig_e1(path=OUT / "fig_e1.png", size=(7.1, 1.5)):
     g, names, easy = D.gen0()
     q = np.array([g[n]["q"] for n in names])
     runs = D.e1()
@@ -64,7 +64,7 @@ def fig_e1(path=OUT / "fig_e1.png", size=(7.1, 2.55)):
     return path
 
 
-def fig_easy(path=OUT / "fig_easy.png", size=(3.4, 2.4)):
+def fig_easy(path=OUT / "fig_easy.png", size=(3.4, 1.7)):
     """HELP rate on problems the model can solve: the visible cost of phantom humility."""
     g, names, easy = D.gen0()
     runs = D.e1()
@@ -80,12 +80,12 @@ def fig_easy(path=OUT / "fig_easy.png", size=(3.4, 2.4)):
         x = [p[0] for p in pts]
         ax.plot(x, [p[1][0] for p in pts], "-o", color=RULECOL[rule], lw=1.8, ms=4.5, mec="white", mew=0.7)
         ax.vlines(x, [p[1][1] for p in pts], [p[1][2] for p in pts], color=RULECOL[rule], lw=1.2)
-        ax.text(x[-1] + 0.08, pts[-1][1][0], rule.replace("_", " "), color=INK, fontsize=7.5, va="center")
+        ax.text(x[-1] + 0.08, pts[-1][1][0] + (0.012 if rule == "per_problem" else -0.012), rule.replace("_", " "), color=INK, fontsize=7.5, va="center")
     ax.set_xticks([0, 1, 2], ["2", "8", "32"])
     ax.set_xlim(-0.2, 2.9)
     ax.set_ylim(0, None)
     ax.set_xlabel("replies drawn per problem (K)")
-    ax.set_ylabel("HELP rate on solvable problems")
+    ax.set_ylabel("HELP rate, solvable")
     style(ax)
     fig.tight_layout()
     fig.savefig(path, dpi=250, facecolor="white")
@@ -93,7 +93,7 @@ def fig_easy(path=OUT / "fig_easy.png", size=(3.4, 2.4)):
     return path
 
 
-def fig_loops(path=OUT / "fig_loops.png", size=(7.1, 2.3)):
+def fig_loops(path=OUT / "fig_loops.png", size=(7.1, 1.6)):
     L = D.loops()
     if not L:
         return None
@@ -103,7 +103,7 @@ def fig_loops(path=OUT / "fig_loops.png", size=(7.1, 2.3)):
             ("pooled", "2-4-8-16-32"): ("pooled, K rising", "-"),
             ("pooled", "8-8-8-8-8"): ("pooled, K fixed at 8", "--")}
     for ax, key, ylab in zip(axes, ("boundary", "easy"),
-                             ("asks for help below this success rate", "HELP rate on solvable problems")):
+                             ("boundary", "HELP rate, solvable")):
         for (rule, sched), (label, ls) in spec.items():
             seeds = [s for s in L.get((rule, sched), []) if len(s) == 5]
             if not seeds:
@@ -118,7 +118,7 @@ def fig_loops(path=OUT / "fig_loops.png", size=(7.1, 2.3)):
         ax.set_xlabel("generation")
         ax.set_ylabel(ylab)
         style(ax)
-    axes[0].legend(frameon=False, fontsize=6.8, loc="upper right")
+    axes[1].legend(frameon=False, fontsize=6.6, loc="upper right")
     fig.tight_layout(w_pad=1.5)
     fig.savefig(path, dpi=250, facecolor="white")
     plt.close(fig)

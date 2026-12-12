@@ -1,6 +1,6 @@
 """Puts YOUR recorded voice on the silent video. Uses the ffmpeg that ships inside imageio_ffmpeg.
 
-  python add_voice.py my-voice.m4a            ->  video/phantom-humility-final.mp4
+  python video/add_voice.py my-voice.m4a            ->  video/out/phantom-humility-final.mp4
 
 Any common audio format works (m4a, mp3, wav, aac, ogg, webm). Rules enforced:
   - the result must be 3:00 or shorter
@@ -15,8 +15,8 @@ from pathlib import Path
 import imageio_ffmpeg
 
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
-VIDEO = Path(__file__).parent / "video" / "phantom-humility-silent.mp4"
-OUT = Path(__file__).parent / "video" / "phantom-humility-final.mp4"
+VIDEO = Path(__file__).resolve().parent / "out" / "phantom-humility-silent.mp4"
+OUT = Path(__file__).resolve().parent / "out" / "phantom-humility-final.mp4"
 
 
 def seconds(path):

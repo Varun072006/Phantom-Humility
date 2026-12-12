@@ -4,10 +4,12 @@ from pathlib import Path
 
 import numpy as np
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analysis"))
 from analyze import boundary
 from threshold_check import per_problem as th_per_problem, pooled as th_pooled
 
-RESULTS = Path(__file__).parent / "results"
+RESULTS = Path(__file__).resolve().parents[1] / "results"
 H = 0.1
 EASY_Q = 0.9  # "easy" = generation-0 success rate (forced answer) at or above this
 

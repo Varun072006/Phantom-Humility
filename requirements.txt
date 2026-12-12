@@ -1,0 +1,11 @@
+# Documentation of what the code imports. Nothing here is installed automatically.
+torch            # CUDA build; developed with 2.5.1 / CUDA 12.4
+transformers
+huggingface_hub  # only to download the model
+numpy
+matplotlib
+# write-up and video only:
+pymupdf          # optional, to check the PDF page count
+imageio
+imageio-ffmpeg
+pillow

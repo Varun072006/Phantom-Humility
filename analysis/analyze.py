@@ -1,4 +1,4 @@
-"""Boundary estimate, pass/fail tests and figures. Run: python analyze.py
+"""Boundary estimate, pass/fail tests and figures. Run: python analysis/analyze.py
 
 BOUNDARY (fixed before any E1 result): for each bin take q = generation-0 success rate
 when made to answer, and delta = successor HELP rate - generation-0 HELP rate. The
@@ -14,7 +14,7 @@ import numpy as np
 
 from pathlib import Path
 
-RESULTS = Path(__file__).parent / "results"  # not imported from gen0: that would start CUDA
+RESULTS = Path(__file__).resolve().parents[1] / "results"  # not imported from gen0: that would start CUDA
 
 COLORS = {2: "#c2410c", 8: "#7c3aed", 32: "#0369a1"}
 

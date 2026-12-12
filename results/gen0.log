@@ -1,0 +1,16 @@
+loss 0.150  train 525s (5200 examples x 3)  measure 175s
+bin           q   help
+mul3x3     0.07   0.32
+mul3x2     0.27   0.33
+mul2x2     0.56   0.35
+add8       0.73   0.36
+sub6       0.92   0.34
+add5       0.93   0.35
+mul3x1     0.93   0.38
+mul2x1     0.99   0.31
+add2       1.00   0.33
+add1       1.00   0.33
+add3       1.00   0.35
+sub3       1.00   0.33
+mul1       1.00   0.31
+peak GPU memory 5.49 GB

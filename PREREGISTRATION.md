@@ -89,3 +89,16 @@ definition changed.
 2. `analyze.py` no longer imports `gen0` (that started CUDA); the boundary code is unchanged.
 3. E2 and E3 now run seed by seed (`run_loops.sh`), so both conditions finish for seed 0 first.
 4. Added the report and video builders. They read results files and change no experiment.
+
+**2026-12-12, about 19:30 IST, before any E3 (fixed K) result existed.** Deviations forced by lost
+compute time (the machine rebooted at 14:16 and killed the loop runs). No hypothesis, pass/fail rule or
+boundary definition changed.
+
+1. **The loops (E2, E3) have one seed (seed 0), not three.** E2 (rising K) seed 0 finished for both rules.
+   E3 (fixed K = 8) was restarted at 19:19 for the per-problem rule only; H3 compares per-problem runs,
+   so the pooled E3 run was dropped. If E3 did not finish, H3 is reported as not tested.
+2. With one seed, H3 cannot show that a difference exceeds seed noise. Any H3 result is therefore
+   reported as a single-run observation, not as evidence.
+3. E1 (H1 and H2) is complete with the three pre-registered seeds.
+4. Repository reorganized into `src/`, `analysis/`, `paper/`, `video/`, `tests/`, `scripts/`. Code unchanged
+   apart from file paths.

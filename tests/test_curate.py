@@ -1,5 +1,9 @@
-"""Checks the curator against the exact math in threshold_check.py. Run: python test_curate.py"""
+"""Checks the curator against the exact math in threshold_check.py. Run: python tests/test_curate.py"""
 import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from curate import curate, curated_help_share
 from tasks import classify, make_set

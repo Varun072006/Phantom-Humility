@@ -12,7 +12,7 @@ from tasks import FORCED_PREFIX, SYSTEM, classify
 speed.boost()
 
 # Loaded from the project folder only: nothing is downloaded behind your back.
-MODEL = str(Path(__file__).parent / "models" / "Qwen2.5-0.5B-Instruct")
+MODEL = str(Path(__file__).resolve().parents[1] / "models" / "Qwen2.5-0.5B-Instruct")
 DEVICE = "cuda"
 # On Windows, memory beyond the GPU's own spills into system RAM and runs many times slower.
 # Capping the allocator turns that silent slowdown into an immediate out-of-memory error.

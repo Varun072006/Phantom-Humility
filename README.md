@@ -5,8 +5,8 @@
 Entry for the AI Alignment Hackathon in Brazil, *Alignment that survives self-improvement*.
 Track 4: Alignment invariants.
 
-> **Status:** the theory is checked numerically and the code for the experiments is written.
-> **No trained-model results yet.** Everything below about model behavior is a prediction.
+> **Deliverables:** [2-page write-up (PDF)](paper/Phantom-Humility-writeup.pdf) ·
+> [pre-registered predictions](PREREGISTRATION.md) · raw results in [`results/`](results/)
 
 ## The problem
 
@@ -58,7 +58,7 @@ becomes rare. So the point where `HELP` starts to grow depends on `K`:
 | Per problem: `HELP` grows when `q` is below | 0.61 | 0.26 | 0.13 |
 | Pooled: `HELP` grows when `q` is below | 0.10 | 0.10 | 0.10 |
 
-(`h = 0.1`, starting `HELP` rate 0.3. Reproduce with `python threshold_check.py`.)
+(`h = 0.1`, starting `HELP` rate 0.3. Reproduce with `python analysis/threshold_check.py`.)
 
 ![Theory: the per-problem boundary falls as K rises; the pooled boundary stays at h](figures/theory.png)
 
@@ -116,35 +116,72 @@ is the cut that best separates bins where `HELP` rose from bins where it fell.
 
 A failure will be reported as a failure.
 
+## Results
+
+Full detail: [the 2-page write-up](paper/Phantom-Humility-writeup.pdf). Raw numbers: [`results/`](results/).
+
+**One generation (E1, three seeds).** HELP rate on the 9 problem types the model solves (generation 0: 0.33;
+trained without selection: 0.32):
+
+| Curation | K=2 | K=8 | K=32 |
+|---|---|---|---|
+| Per problem | 0.18 | 0.09 | 0.07 |
+| Pooled | 0.05 | 0.06 | 0.06 |
+
+The extra caution at small K is real and matches the selection math. **But this metric was added after
+seeing part of one seed**, so it is exploratory.
+
+**Pre-registered tests:**
+
+| | Result |
+|---|---|
+| H1: per-problem boundary falls with K | **FAIL.** Boundary 0.57, 0.49, 0.49; seeds overlap. Only 3 bins lie between q = 0.1 and 0.9, so the boundary moves in steps of about 0.25. |
+| H2: pooled boundary independent of K | **PASS**, narrowly (0.17 vs 0.25; limit 0.1). |
+| H3: rising K lowers the boundary more than fixed K | **Passes on paper, not trusted.** One seed per arm; the rising-K boundary is erratic (0.65, 0.52, 0.00, 0.68, 0.40). |
+
+**Five generations.** HELP on solvable problems collapses to about zero in *both* the rising-K and fixed-K
+runs, and under pooled curation. Repeated selection on this reward removes help-asking whatever K is, so
+the loops give no clean evidence that compute is the cause.
+
+**Deviations from the plan** (all logged in [PREREGISTRATION.md](PREREGISTRATION.md)): the loops have one
+seed instead of three, and the pooled fixed-K run was dropped, because a crash and reboot cost hours.
+
 ## Repository
 
-| File | What it does |
-|---|---|
-| `tasks.py` | Problem generator and scorer |
-| `curate.py` | The two selection rules |
-| `test_curate.py` | Checks the selection code against the exact math |
-| `engine.py` | Load, sample, fine-tune and measure; includes a small LoRA layer |
-| `gen0.py` | Builds the starting model |
-| `experiments.py` | E1, E2, E3 and the control; resumes after interruption |
-| `analyze.py` | Boundaries, pass/fail and the main figure |
-| `threshold_check.py` | The theory table |
-| `figures.py` | Theory figure and architecture diagram |
-| `PREREGISTRATION.md` | Predictions, committed before the experiments ran |
+```
+README.md               this file
+PREREGISTRATION.md      predictions and pass/fail rules, committed before any model was trained, plus dated amendments
+requirements.txt        what the code imports (documentation only)
+src/                    the experiment
+  tasks.py                problem generator and scorer
+  curate.py               the two selection rules
+  engine.py               load, sample, fine-tune, measure (includes a small LoRA layer)
+  speed.py                Windows hybrid-CPU scheduling fix (no-op elsewhere)
+  gen0.py                 builds the starting model
+  experiments.py          E1, E2, E3 and the control; resumes after interruption
+analysis/               boundaries, tests, theory
+  analyze.py              boundary estimate, H1 to H3, results figures
+  threshold_check.py      exact theory table
+  make_figures.py         theory figure and architecture diagram -> figures/
+tests/test_curate.py    checks the selection code against the exact math
+scripts/run_all.sh      runs everything in order
+results/                raw measurements (JSON) and logs; model weights (*.pt) are not committed
+figures/                theory.png, architecture.png
+paper/                  the 2-page write-up: builder, prose, figures, final PDF
+video/                  the 3-minute video: scenes, builder, voice-over muxer
+```
 
 ## Run it
 
-Needs an NVIDIA GPU (developed on a 6 GB laptop RTX 3050) and Python with `torch` (CUDA),
-`transformers`, `huggingface_hub`, `numpy` and `matplotlib`.
+Needs an NVIDIA GPU (developed on a 6 GB laptop RTX 3050) and the packages in `requirements.txt`.
 
 ```bash
 hf download Qwen/Qwen2.5-0.5B-Instruct --local-dir models/Qwen2.5-0.5B-Instruct
 
-python test_curate.py
-python gen0.py
-python experiments.py e1
-python experiments.py loop --schedule 2,4,8,16,32
-python experiments.py loop --schedule 8,8,8,8,8
-python analyze.py
+python tests/test_curate.py            # selection code vs exact math (no GPU)
+bash scripts/run_all.sh                # gen0, E1, E2, E3, analysis (hours on a laptop GPU)
+python analysis/analyze.py             # boundaries and pass/fail from results/*.json
+python paper/build_report.py           # the PDF (needs Microsoft Edge)
 ```
 
 ## Limits

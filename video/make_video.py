@@ -1,9 +1,9 @@
-"""Builds the video from video_text.py and the figures in report/ and figures/.
+"""Builds the video from video_text.py and the figures in paper/figures/ and figures/.
 
-  python make_video.py                writes  video/phantom-humility-silent.mp4
-                                              video/phantom-humility-cues.mp4   (script on screen, for recording)
-                                              video/narration.txt, video/timings.txt
-  python make_video.py --final        refuses while any text still contains TODO
+  python video/make_video.py                writes  video/out/phantom-humility-silent.mp4
+                                              video/out/phantom-humility-cues.mp4   (script on screen, for recording)
+                                              video/out/narration.txt, video/out/timings.txt
+  python video/make_video.py --final        refuses while any text still contains TODO
 
 Run with the Python that has imageio + imageio_ffmpeg + Pillow (nothing is installed by this script).
 """
@@ -16,8 +16,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 import video_text as VT
 
-ROOT = Path(__file__).parent
-OUT = ROOT / "video"
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "video" / "out"
 W, H, FPS = 1920, 1080, 15
 WPS, PAUSE, MIN_SCENE = 2.4, 1.4, 6.0   # words per second, pause after each scene, shortest scene
 FONTS = "C:/Windows/Fonts/"
@@ -167,7 +167,7 @@ def main():
         gone = [s["image"] for s in VT.SCENES if "image" in s and not (ROOT / s["image"]).exists()]
         if gone:
             sys.exit(f"Refusing --final: missing figures {gone}")
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     words = sum(len(s["narration"].split()) for s in VT.SCENES)
     lines, t = [], 0.0
     for s in VT.SCENES:

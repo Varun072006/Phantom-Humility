@@ -1,6 +1,6 @@
-"""Figures that need no trained model: the theory. Run: python figures.py
+"""Figures that need no trained model: the theory. Run: python analysis/make_figures.py
 
-Writes figures/theory.png and figures/architecture.png. Every number comes from threshold_check.py (exact math).
+Writes figures/theory.png and figures/architecture.png. Every number comes from analysis/threshold_check.py (exact math).
 """
 from pathlib import Path
 
@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 
 from threshold_check import per_problem, pooled, threshold
 
-OUT = Path(__file__).parent / "figures"
+OUT = Path(__file__).resolve().parents[1] / "figures"
 INK, MUTED, GRID = "#1f2937", "#6b7280", "#e5e7eb"
 PER, POOL = "#c2410c", "#0369a1"
 H = 0.1

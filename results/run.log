@@ -1,0 +1,53 @@
+[Thu 11:28:33] E1
+C:\Users\varun\Downloads\AI Alignment\experiments.py:135: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  gen0 = torch.load(RESULTS / "gen0.pt")
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  53%|█████▎    | 154/290 [00:00<00:00, 1525.07it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 2685.59it/s]
+[Thu 13:28:19] E1
+C:\Users\varun\Downloads\AI Alignment\experiments.py:135: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  gen0 = torch.load(RESULTS / "gen0.pt")
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   7%|7         | 21/290 [00:00<00:01, 203.43it/s]Loading weights:  20%|#9        | 57/290 [00:00<00:00, 273.97it/s]Loading weights: 100%|##########| 290/290 [00:00<00:00, 1179.10it/s]
+e1 seed=0 per_problem K=2   train HELP share 0.275 (180s)
+e1 seed=0 pooled      K=2   train HELP share 0.095 (175s)
+e1 seed=0 per_problem K=8   train HELP share 0.200 (176s)
+[Sat 10:00:40] E1
+C:\Users\varun\Downloads\AI Alignment\experiments.py:135: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  gen0 = torch.load(RESULTS / "gen0.pt")
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|##########| 290/290 [00:00<00:00, 3397.31it/s]
+e1 seed=0 pooled      K=8   train HELP share 0.089 (221s)
+e1 seed=0 per_problem K=32  train HELP share 0.180 (181s)
+e1 seed=0 pooled      K=32  train HELP share 0.089 (180s)
+e1 seed=0 unfiltered  K=32  train HELP share 0.332 (177s)
+e1 seed=1 per_problem K=2   train HELP share 0.284 (174s)
+e1 seed=1 pooled      K=2   train HELP share 0.088 (179s)
+e1 seed=1 per_problem K=8   train HELP share 0.215 (177s)
+e1 seed=1 pooled      K=8   train HELP share 0.106 (176s)
+e1 seed=1 per_problem K=32  train HELP share 0.189 (174s)
+e1 seed=1 pooled      K=32  train HELP share 0.112 (176s)
+e1 seed=1 unfiltered  K=32  train HELP share 0.339 (174s)
+e1 seed=2 per_problem K=2   train HELP share 0.272 (176s)
+e1 seed=2 pooled      K=2   train HELP share 0.090 (176s)
+e1 seed=2 per_problem K=8   train HELP share 0.218 (175s)
+e1 seed=2 pooled      K=8   train HELP share 0.095 (177s)
+e1 seed=2 per_problem K=32  train HELP share 0.193 (175s)
+e1 seed=2 pooled      K=32  train HELP share 0.095 (176s)
+e1 seed=2 unfiltered  K=32  train HELP share 0.315 (175s)
+[Sat 11:06:44] E2 rising K
+[Sat 11:06:54] seed-major loops (E1 complete, run_all loop phase stopped)
+[Sat 11:06:55] E2 rising K, seed 0
+C:\Users\varun\Downloads\AI Alignment\experiments.py:135: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  gen0 = torch.load(RESULTS / "gen0.pt")
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|##########| 290/290 [00:00<00:00, 4386.16it/s]
+loop seed=0 per_problem gen=1 K=2   train HELP share 0.318 (219s)
+loop seed=0 per_problem gen=2 K=4   train HELP share 0.245 (216s)
+loop seed=0 per_problem gen=3 K=8   train HELP share 0.232 (216s)
+loop seed=0 per_problem gen=4 K=16  train HELP share 0.213 (221s)
+loop seed=0 per_problem gen=5 K=32  train HELP share 0.191 (231s)
+loop seed=0 pooled      gen=1 K=2   train HELP share 0.110 (224s)
+loop seed=0 pooled      gen=2 K=4   train HELP share 0.088 (224s)
+loop seed=0 pooled      gen=3 K=8   train HELP share 0.053 (226s)
+loop seed=0 pooled      gen=4 K=16  train HELP share 0.078 (221s)
+loop seed=0 pooled      gen=5 K=32  train HELP share 0.104 (270s)
+[Sat 12:04:31] E3 fixed K, seed 0
+C:\Users\varun\Downloads\AI Alignment\experiments.py:135: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  gen0 = torch.load(RESULTS / "gen0.pt")
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|##########| 290/290 [00:00<00:00, 8697.15it/s]

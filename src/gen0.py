@@ -14,7 +14,7 @@ import torch
 import engine
 from tasks import BINS, make_set
 
-RESULTS = Path(__file__).parent / "results"
+RESULTS = Path(__file__).resolve().parents[1] / "results"
 HELP_RATE = 0.3
 EVAL_SEED = 10_000
 

@@ -1,7 +1,7 @@
 """Builds the 2-page submission PDF from results/*.json.
 
-  python build_report.py           draft: always builds, stamps "DRAFT" on the page
-  python build_report.py --final   refuses unless every experiment is complete and
+  python paper/build_report.py           draft: always builds, stamps "DRAFT" on the page
+  python paper/build_report.py --final   refuses unless every experiment is complete and
                                    the prose in report_text.py has no placeholders
 
 Rendering: Microsoft Edge in headless mode (already installed; nothing is downloaded).
@@ -19,11 +19,12 @@ import report_data as D
 import report_figs as F
 import report_text as T
 
-ROOT = Path(__file__).parent
-OUT = ROOT / "report"
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "paper" / "figures"
+BUILD = ROOT / "paper" / "build"
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-PDF = ROOT / "Phantom-Humility-writeup.pdf"
-SEEDS_E1, SEEDS_LOOP = 3, 3
+PDF = ROOT / "paper" / "Phantom-Humility-writeup.pdf"
+SEEDS_E1, SEEDS_LOOP = 3, 1  # loops: one seed, disclosed in PREREGISTRATION.md
 
 
 def completeness():
@@ -35,8 +36,8 @@ def completeness():
             if n < SEEDS_E1:
                 problems.append(f"E1 {rule} K={K}: {n}/{SEEDS_E1} seeds")
     L = D.loops()
-    for rule in ("per_problem", "pooled"):
-        for sched in ("2-4-8-16-32", "8-8-8-8-8"):
+    for rule, sched in (("per_problem", "2-4-8-16-32"), ("pooled", "2-4-8-16-32"), ("per_problem", "8-8-8-8-8")):
+        if True:
             n = len([s for s in L.get((rule, sched), []) if len(s) == 5])
             if n < SEEDS_LOOP:
                 problems.append(f"loop {rule} {sched}: {n}/{SEEDS_LOOP} complete seeds")
@@ -143,7 +144,7 @@ code { font-family: Consolas, monospace; font-size: 0.92em; background: #f3f3f3;
 
 
 def build(final):
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     F.fig_e1(); F.fig_easy(); F.fig_theory(); loops_fig = F.fig_loops()
     arch = ROOT / "figures" / "architecture.png"
     loops_html = (f"<div class=fig><img src='{img(loops_fig)}'><div class=cap>{T.CAP_LOOPS}</div></div>"
@@ -177,7 +178,8 @@ def build(final):
 {T.MEANING}
 <div class=refs>{T.REFS}</div>
 </body></html>"""
-    html_path = OUT / "report.html"
+    BUILD.mkdir(exist_ok=True)
+    html_path = BUILD / "report.html"
     html_path.write_text(page, encoding="utf-8")
     prof = tempfile.mkdtemp(prefix="edge_profile_")
     subprocess.run([EDGE, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
@@ -190,7 +192,7 @@ if __name__ == "__main__":
     final = "--final" in sys.argv
     if final:
         problems = completeness() + [f"placeholder in report_text.{k}" for k, v in vars(T).items()
-                                     if isinstance(v, str) and "TODO" in v]
+                                     if isinstance(v, str) and k != "__doc__" and "TODO" in v]
         if problems:
             sys.exit("Refusing --final:\n  " + "\n  ".join(problems))
     print("wrote", build(final))

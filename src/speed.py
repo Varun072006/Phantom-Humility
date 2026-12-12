@@ -14,6 +14,8 @@ def boost(p_core_mask=0xFFF):
     if sys.platform != "win32":
         return
     k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    # Keep the machine from idle-sleeping while this process is alive (ends with the process).
+    k32.SetThreadExecutionState(ctypes.c_uint(0x80000000 | 0x00000001))
     k32.GetCurrentProcess.restype = ctypes.c_void_p
     proc = ctypes.c_void_p(k32.GetCurrentProcess())
 
